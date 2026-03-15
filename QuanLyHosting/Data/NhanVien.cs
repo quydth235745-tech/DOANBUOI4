@@ -1,30 +1,32 @@
 ﻿using Microsoft.EntityFrameworkCore.ChangeTracking;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Text;
 
 namespace QuanLyHosting.Data
 {
     internal class NhanVien
     {
-        public int Id { get; set; }
+        [Key]
+        public int ID { get; set; }
 
-        public string MaNV { get; set; }
-        public string HoTen { get; set; }
-        public string Email { get; set; }
+        [Required]
+        public string HoVaTen { get; set; }
+
         public string DienThoai { get; set; }
+
         public string DiaChi { get; set; }
 
-        public DateTime NgaySinh { get; set; }
+        [Required]
+        public string TenDangNhap { get; set; }
 
-        public string DangNhap { get; set; }
+        [Required]
         public string MatKhau { get; set; }
 
-        public string VaiTro { get; set; }
-        public string TrangThai { get; set; }
+        public int QuyenHan { get; set; }
 
-        public DateTime NgayTao { get; set; }
-
-        public virtual ObservableCollectionListSource<HoaDon> HoaDon { get; } = new();
+        public virtual ICollection<HoaDon> HoaDons { get; set; }
     }
 }

@@ -1,16 +1,16 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Text;
 
 namespace QuanLyHosting.Data
 {
     internal class Website
     {
-        public int ID { get; set; }
-        public string TenWebsite { get; set; } = null!;
-        public string Url { get; set; } = null!;
-        public int HostingID { get; set; }
-
-        public virtual Hosting Hosting { get; set; } = null!;
+        [Key] public int ID { get; set; }
+        public string TenMienCuaKhach { get; set; }
+        public string IP_Server { get; set; }
+        public int KhachHangID { get; set; }
+        public virtual KhachHang KhachHang { get; set; }
     }
 }

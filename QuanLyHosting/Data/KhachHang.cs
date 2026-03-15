@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel.DataAnnotations;
 using System.Text;
 
 
@@ -9,14 +10,11 @@ namespace QuanLyHosting.Data
 {
     internal class KhachHang
     {
-        public int ID { get; set; }
-        public string HoTen { get; set; } = null!;
-        public string DienThoai { get; set; } = null!;
-        public string Email { get; set; } = null!;
-        public string DiaChi { get; set; } = null!;
-        public DateTime NgayDangKy { get; set; }
-
-        public virtual ObservableCollectionListSource<Hosting> Hosting { get; } = new();
-        public virtual ObservableCollectionListSource<HoaDon> HoaDon { get; } = new();
+        [Key] public int ID { get; set; }
+        [Required] public string HoVaTen { get; set; }
+        public string DienThoai { get; set; }
+        public string Email { get; set; }
+        public virtual ICollection<HoaDon> HoaDons { get; set; }
+        public virtual ICollection<GiaHanTaiKhoan> GiaHanTaiKhoans { get; set; }
     }
 }

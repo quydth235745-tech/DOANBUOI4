@@ -7,6 +7,8 @@ using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
 using System.Text.RegularExpressions;
+using BCrypt.Net; // Thêm using cho BCrypt
+using System.Linq;
 
 
 namespace QuanLyHosting
@@ -23,152 +25,195 @@ namespace QuanLyHosting
 
         private void frmNhanVien_Load(object sender, EventArgs e)
         {
-            LoadNhanVien();
-            BatTatChucNang(true);
-            dgvNhanVien.AutoGenerateColumns = true;
-            dgvNhanVien.AllowUserToAddRows = false;
-            dgvNhanVien.ReadOnly = true;
-            dgvNhanVien.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            BatTatChucNang(false);
+
+            // BƯỚC QUAN TRỌNG: Dùng Select để chỉ lấy những gì cần hiện lên màn hình
+            var dsHienThi = context.NhanVien
+                .Select(x => new {
+                    x.ID,
+                    HoVaTen = x.HoVaTen,
+                    DienThoai = x.DienThoai,
+                    DiaChi = x.DiaChi,
+                    TenDangNhap = x.TenDangNhap,
+                    // Chuyển số 0, 1 thành chữ cho người dùng dễ đọc
+                    QuyenHan = x.QuyenHan == 1 ? "Quản trị" : "Nhân viên"
+                })
+                .ToList();
+
+            BindingSource bs = new BindingSource();
+            bs.DataSource = dsHienThi;
+
+            // Thiết lập cho DataGridView
+            dataGridView.DataSource = bs;
+
+            // Đổi tên tiêu đề cột cho tiếng Việt có dấu cho chuyên nghiệp
+            dataGridView.Columns["HoVaTen"].HeaderText = "Họ và Tên";
+            dataGridView.Columns["DienThoai"].HeaderText = "Điện thoại";
+            dataGridView.Columns["DiaChi"].HeaderText = "Địa chỉ";
+            dataGridView.Columns["TenDangNhap"].HeaderText = "Tên đăng nhập";
+            dataGridView.Columns["QuyenHan"].HeaderText = "Quyền hạn";
+
+            // Ẩn cột ID nếu ní không muốn hiện
+            if (dataGridView.Columns["ID"] != null) dataGridView.Columns["ID"].Visible = false;
+
+            // Binding dữ liệu ngược lại TextBox (để click vào dòng là hiện lên ô nhập)
+            txtHoVaTen.DataBindings.Clear();
+            txtHoVaTen.DataBindings.Add("Text", bs, "HoVaTen", false, DataSourceUpdateMode.Never);
+
+            // Nạp lại danh sách vào ComboBox (đảm bảo không bị trống)
+            if (cboQuyenHan.Items.Count == 0)
+            {
+                cboQuyenHan.Items.Add("Quản trị");
+                cboQuyenHan.Items.Add("Nhân viên");
+            }
         }
-        void BatTatChucNang(bool xem)
+
+        private void BatTatChucNang(bool giaTri)
         {
-            btnThem.Enabled = xem;
-            btnSua.Enabled = xem;
-            btnXoa.Enabled = xem;
-
-            btnLuu.Enabled = !xem;
-            btnHuyBo.Enabled = !xem;
-
-            txtMaNV.Enabled = !xem;
-            txtTen.Enabled = !xem;
-            txtEmail.Enabled = !xem;
-            txtSDT.Enabled = !xem;
-            txtDiaChi.Enabled = !xem;
-            txtDangNhap.Enabled = !xem;
-            txtMatkhau.Enabled = !xem;
-            cboVaitro.Enabled = !xem;
-            cboTrangthai.Enabled = !xem;
-            dtpNgaysinh.Enabled = !xem;
+            btnLuu.Enabled = giaTri;
+            btnHuyBo.Enabled = giaTri;
+            txtHoVaTen.Enabled = giaTri;
+            txtDienThoai.Enabled = giaTri;
+            txtDiaChi.Enabled = giaTri;
+            txtTenDangNhap.Enabled = giaTri;
+            txtMatKhau.Enabled = giaTri;
+            cboQuyenHan.Enabled = giaTri;
+            btnThem.Enabled = !giaTri;
+            btnSua.Enabled = !giaTri;
+            btnXoa.Enabled = !giaTri;
+            btnTimKiem.Enabled = !giaTri;
+            btnNhap.Enabled = !giaTri;
+            btnXuat.Enabled = !giaTri;
         }
         private void LoadNhanVien()
         {
-            dgvNhanVien.DataSource = context.NhanVien
-        .Select(nv => new
-        {
-            nv.Id,
-            nv.MaNV,
-            nv.HoTen,
-            nv.Email,
-            nv.DienThoai,
-            nv.DiaChi,
-            nv.NgaySinh,
-            nv.DangNhap,
-            nv.VaiTro,
-            nv.TrangThai,
-            nv.NgayTao
-        }).ToList();
+            // Tạo context mới để đảm bảo dữ liệu luôn mới nhất
+            using (var db = new QLHTDbContext())
+            {
+                var ds = db.NhanVien.Select(x => new {
+                    Mã = x.ID,
+                    Họ_Tên = x.HoVaTen,
+                    SĐT = x.DienThoai,
+                    Địa_Chỉ = x.DiaChi,
+                    Tài_Khoản = x.TenDangNhap,
+                    Quyền = x.QuyenHan == 1 ? "Quản trị" : "Nhân viên"
+                }).ToList();
+
+                BindingSource bs = new BindingSource();
+                bs.DataSource = ds;
+                dataGridView.DataSource = bs;
+
+                // Làm mới Binding cho các TextBox
+                txtHoVaTen.DataBindings.Clear();
+                txtHoVaTen.DataBindings.Add("Text", bs, "Họ_Tên", false, DataSourceUpdateMode.Never);
+                // Tương tự cho các ô khác nếu ní muốn...
+            }
         }
         private void btnThem_Click(object sender, EventArgs e)
         {
-            xuLyThem = true;
-            BatTatChucNang(false);
-
-            txtMaNV.Clear();
-            txtTen.Clear();
-            txtEmail.Clear();
-            txtSDT.Clear();
+            xuLyThem = true; // Phải có dòng này thì nút Lưu mới biết là đang Thêm mới
+            BatTatChucNang(true);
+            txtHoVaTen.Clear();
+            txtDienThoai.Clear();
             txtDiaChi.Clear();
-            txtDangNhap.Clear();
-            txtMatkhau.Clear();
-            cboVaitro.SelectedIndex = -1;
-            cboTrangthai.SelectedIndex = -1;
-            dtpNgaysinh.Value = DateTime.Now;
+            txtTenDangNhap.Clear();
+            txtMatKhau.Clear();
+            cboQuyenHan.SelectedIndex = 0;
         }
 
         private void btnXoa_Click(object sender, EventArgs e)
         {
-            if (dgvNhanVien.CurrentRow == null) return;
-
-            int id = Convert.ToInt32(dgvNhanVien.CurrentRow.Cells["Id"].Value);
-
-            var nv = context.NhanVien.Find(id);
-            if (nv != null)
             {
-                if (MessageBox.Show("Xóa nhân viên này?", "Xác nhận",
-                    MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                id = Convert.ToInt32(dataGridView.CurrentRow.Cells["ID"].Value.ToString());
+                NhanVien nv = context.NhanVien.Find(id);
+                if (nv != null)
                 {
                     context.NhanVien.Remove(nv);
-                    context.SaveChanges();
-                    LoadNhanVien();
                 }
+                context.SaveChanges();
+                frmNhanVien_Load(sender, e);
             }
         }
 
         private void btnSua_Click(object sender, EventArgs e)
         {
-            if (dgvNhanVien.CurrentRow == null) return;
-
             xuLyThem = false;
-            BatTatChucNang(false);
-
-            id = Convert.ToInt32(dgvNhanVien.CurrentRow.Cells["Id"].Value);
+            BatTatChucNang(true);
+            id = Convert.ToInt32(dataGridView.CurrentRow.Cells["ID"].Value.ToString());
         }
         private void btnLuu_Click(object sender, EventArgs e)
         {
-            if (!KiemTraDuLieu()) return;
-            if (xuLyThem)
-            {
-                NhanVien nv = new NhanVien()
-                {
-                    MaNV = txtMaNV.Text,
-                    HoTen = txtTen.Text,
-                    Email = txtEmail.Text,
-                    DienThoai = txtSDT.Text,
-                    DiaChi = txtDiaChi.Text,
-                    NgaySinh = dtpNgaysinh.Value,
-                    DangNhap = txtDangNhap.Text,
-                    MatKhau = txtMatkhau.Text,
-                    VaiTro = cboVaitro.Text,
-                    TrangThai = cboTrangthai.Text,
-                    NgayTao = DateTime.Now
-                };
 
-                context.NhanVien.Add(nv);
-            }
+            if (!KiemTraDuLieu()) return;
+            // 1. Kiểm tra trống
+            if (string.IsNullOrWhiteSpace(txtHoVaTen.Text))
+                MessageBox.Show("Vui lòng nhập họ tên!", "Lỗi");
+            else if (string.IsNullOrWhiteSpace(txtTenDangNhap.Text))
+                MessageBox.Show("Vui lòng nhập tên đăng nhập!", "Lỗi");
+            else if (cboQuyenHan.SelectedIndex == -1) // Kiểm tra chưa chọn ComboBox
+                MessageBox.Show("Vui lòng chọn quyền hạn!", "Lỗi");
             else
             {
-                NhanVien nv = context.NhanVien.Find(id);
-                if (nv != null)
+                try
                 {
-                    nv.HoTen = txtTen.Text;
-                    nv.Email = txtEmail.Text;
-                    nv.DienThoai = txtSDT.Text;
-                    nv.DiaChi = txtDiaChi.Text;
-                    nv.NgaySinh = dtpNgaysinh.Value;
-                    nv.VaiTro = cboVaitro.Text;
-                    nv.TrangThai = cboTrangthai.Text;
+                    if (xuLyThem)
+                    {
+                        if (string.IsNullOrWhiteSpace(txtMatKhau.Text))
+                            MessageBox.Show("Vui lòng nhập mật khẩu!", "Lỗi");
+                        else
+                        {
+                            // Nếu chữ NhanVien vẫn đỏ, ní thêm namespace vào: QuanLyHosting.Data.NhanVien
+                            NhanVien nv = new NhanVien();
+                            nv.HoVaTen = txtHoVaTen.Text;
+                            nv.DienThoai = txtDienThoai.Text;
+                            nv.DiaChi = txtDiaChi.Text;
+                            nv.TenDangNhap = txtTenDangNhap.Text;
+
+                            // Mã hóa mật khẩu (Nhớ cài Nuget BCrypt.Net-Next)
+                            nv.MatKhau = BCrypt.Net.BCrypt.HashPassword(txtMatKhau.Text);
+
+                            // Gán 1 cho dòng đầu (Admin), 0 cho dòng sau (User)
+                            nv.QuyenHan = (cboQuyenHan.SelectedIndex == 0) ? 1 : 0;
+
+                            context.NhanVien.Add(nv);
+                            context.SaveChanges();
+                        }
+                    }
+                    else // Trường hợp SỬA
+                    {
+                        var nv = context.NhanVien.Find(id);
+                        if (nv != null)
+                        {
+                            nv.HoVaTen = txtHoVaTen.Text;
+                            nv.DienThoai = txtDienThoai.Text;
+                            nv.DiaChi = txtDiaChi.Text;
+                            nv.TenDangNhap = txtTenDangNhap.Text;
+                            nv.QuyenHan = (cboQuyenHan.SelectedIndex == 0) ? 1 : 0;
+
+                            if (!string.IsNullOrEmpty(txtMatKhau.Text))
+                            {
+                                // Nếu có nhập mật khẩu mới thì mới mã hóa và lưu
+                                nv.MatKhau = BCrypt.Net.BCrypt.HashPassword(txtMatKhau.Text);
+                            }
+                            // Nếu không nhập mật khẩu mới, EF sẽ tự giữ nguyên mật khẩu cũ trong DB
+
+                            context.NhanVien.Update(nv);
+                            context.SaveChanges();
+                        }
+                    }
+                    frmNhanVien_Load(sender, e);
+                    MessageBox.Show("Lưu thành công!", "Thông báo");
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Lỗi: " + ex.Message);
                 }
             }
-
-            context.SaveChanges();
-            LoadNhanVien();
-            BatTatChucNang(true);
-
         }
 
         private void btnHuyBo_Click(object sender, EventArgs e)
         {
-            txtMaNV.Clear();
-            txtTen.Clear();
-            txtEmail.Clear();
-            txtSDT.Clear();
-            txtDiaChi.Clear();
-            txtDangNhap.Clear();
-            txtMatkhau.Clear();
-            cboVaitro.SelectedIndex = -1;
-            cboTrangthai.SelectedIndex = -1;
-            dtpNgaysinh.CustomFormat = " ";
-
+           frmNhanVien_Load(sender, e);
         }
 
         private void btnThoat_Click(object sender, EventArgs e)
@@ -179,65 +224,48 @@ namespace QuanLyHosting
 
         private void dgvNhanVien_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex < 0) return;
-
-            DataGridViewRow row = dgvNhanVien.Rows[e.RowIndex];
-
-            txtMaNV.Text = row.Cells["MaNV"].Value?.ToString();
-            txtTen.Text = row.Cells["HoTen"].Value?.ToString();
-            txtEmail.Text = row.Cells["Email"].Value?.ToString();
-            txtSDT.Text = row.Cells["DienThoai"].Value?.ToString();
-            txtDiaChi.Text = row.Cells["DiaChi"].Value?.ToString();
-            txtDangNhap.Text = row.Cells["DangNhap"].Value?.ToString();
-            cboVaitro.Text = row.Cells["VaiTro"].Value?.ToString();
-            cboTrangthai.Text = row.Cells["TrangThai"].Value?.ToString();
-            dtpNgaysinh.Value = Convert.ToDateTime(row.Cells["NgaySinh"].Value);
+            
         }
         bool KiemTraDuLieu()
         {
-            // Mã NV: NV00 + số
-            if (!System.Text.RegularExpressions.Regex.IsMatch(txtMaNV.Text, @"^NV00\d+$"))
-            {
-                MessageBox.Show("Mã NV phải có dạng NV00 + số (VD: NV001)", "Lỗi");
-                txtMaNV.Focus();
-                return false;
-            }
 
             // Họ tên
-            if (string.IsNullOrWhiteSpace(txtTen.Text))
+            if (string.IsNullOrWhiteSpace(txtHoVaTen.Text))
             {
                 MessageBox.Show("Vui lòng nhập họ tên", "Lỗi");
-                txtTen.Focus();
+                txtHoVaTen.Focus();
                 return false;
             }
-
-            // Email gmail
-            if (!txtEmail.Text.EndsWith("@gmail.com"))
-            {
-                MessageBox.Show("Email phải có đuôi @gmail.com", "Lỗi");
-                txtEmail.Focus();
-                return false;
-            }
-
             // SĐT
-            if (txtSDT.Text.Length < 9 || txtSDT.Text.Length > 11)
+            if (!string.IsNullOrWhiteSpace(txtDienThoai.Text))
             {
-                MessageBox.Show("Số điện thoại không hợp lệ", "Lỗi");
-                txtSDT.Focus();
-                return false;
+                string pattern = @"^\d{10}$"; // Giả sử SĐT phải là 10 chữ số
+                if (!Regex.IsMatch(txtDienThoai.Text, pattern))
+                {
+                    MessageBox.Show("Số điện thoại không hợp lệ. Vui lòng nhập 10 chữ số.", "Lỗi");
+                    txtDienThoai.Focus();
+                    return false;
+                }
             }
-
-            // Đủ 18 tuổi
-            int tuoi = DateTime.Now.Year - dtpNgaysinh.Value.Year;
-            if (dtpNgaysinh.Value.AddYears(tuoi) > DateTime.Now)
-                tuoi--;
-
-            if (tuoi < 18)
+            // Địa chỉ
+            if (string.IsNullOrWhiteSpace(txtDiaChi.Text))
             {
-                MessageBox.Show("Nhân viên phải đủ 18 tuổi", "Lỗi");
+                MessageBox.Show("Vui lòng nhập địa chỉ", "Lỗi");
+                txtDiaChi.Focus();
                 return false;
             }
             return true;
+            //Email
+            if (!string.IsNullOrWhiteSpace(txtEmail.Text))
+            {
+                string emailPattern = @"^[^@\s]+@[^@\s]+\.[^@\s]+$";
+                if (!Regex.IsMatch(txtEmail.Text, emailPattern))
+                {
+                    MessageBox.Show("Email không hợp lệ. Vui lòng nhập đúng định dạng email.", "Lỗi");
+                    txtEmail.Focus();
+                    return false;
+                }
+            }
         }
 
         private void txtSDT_TextChanged(object sender, KeyPressEventArgs e)
@@ -253,77 +281,11 @@ namespace QuanLyHosting
 
         private void btnTimKiem_Click(object sender, EventArgs e)
         {
-            // 1. Lấy từ khóa
-            string keyword = txtTimKiem.Text.Trim();
 
-            // 2. Ràng buộc: không được để trống
-            if (string.IsNullOrWhiteSpace(keyword))
-            {
-                MessageBox.Show(
-                    "Vui lòng nhập từ khóa tìm kiếm!",
-                    "Thông báo",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning
-                );
-                txtTimKiem.Focus();
-                return;
-            }
 
-            // 3. Ràng buộc: không cho nhập ký tự tào lao
-            if (!keyword.Any(char.IsLetterOrDigit))
-            {
-                MessageBox.Show(
-                    "Từ khóa tìm kiếm không hợp lệ!",
-                    "Lỗi",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error
-                );
-                txtTimKiem.Focus();
-                return;
-            }
-
-            // 4. Tìm kiếm theo Mã NV – Họ tên – Vai trò
-            var result = context.NhanVien
-                .Where(nv =>
-                    nv.MaNV.Contains(keyword) ||
-                    nv.HoTen.Contains(keyword) ||
-                    nv.VaiTro.Contains(keyword)
-                )
-                .Select(nv => new
-                {
-                    nv.Id,
-                    nv.MaNV,
-                    nv.HoTen,
-                    nv.DangNhap,
-                    nv.VaiTro,
-                    nv.TrangThai,
-                    nv.NgayTao
-                })
-                .ToList();
-
-            // 5. Không có kết quả
-            if (result.Count == 0)
-            {
-                MessageBox.Show(
-                    "Không tồn tại nhân viên phù hợp!",
-                    "Kết quả",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information
-                );
-                dgvNhanVien.DataSource = null;
-                return;
-            }
-
-            // 6. Có kết quả
-            dgvNhanVien.DataSource = result;
         }
 
-        private void txtTimKiem_TextChanged(object sender, EventArgs e)
-        {
-            if(string.IsNullOrWhiteSpace(txtTimKiem.Text))
-    {
-                LoadNhanVien();
-            }
-        }
+
+
     }
 }

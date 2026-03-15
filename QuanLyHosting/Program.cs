@@ -12,7 +12,13 @@ namespace QuanLyHosting
             // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
             //Application.Run(new Form1());
-            Application.Run(new frmNhanVien());
+            //Application.Run(new frmNhanVien());
+            //Application.Run(new frmLoaiHosting());
+            //Application.Run(new frmKhachHang());
+            //Application.Run(new frmNhanCungCap());
+            Application.Run(new frmHoaDon());
+            //Application.Run(new frmGoiHosting());
+            
         }
     }
 }

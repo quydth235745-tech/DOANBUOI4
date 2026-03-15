@@ -4,7 +4,7 @@ namespace QuanLyHosting
     {
         public Form1()
         {
-            InitializeComponent();
+           
         }
     }
 }

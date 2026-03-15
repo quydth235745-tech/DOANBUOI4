@@ -33,27 +33,33 @@ namespace QuanLyHosting.Migrations
                     b.Property<decimal>("DonGia")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<int>("HoaDonID")
+                    b.Property<int?>("GoiHostingID")
                         .HasColumnType("int");
 
-                    b.Property<string>("NoiDung")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("HoaDonID")
+                        .HasColumnType("int");
 
                     b.Property<int>("SoLuong")
                         .HasColumnType("int");
 
-                    b.Property<decimal>("ThanhTien")
-                        .HasColumnType("decimal(18,2)");
+                    b.Property<int>("SoNam")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenMienID")
+                        .HasColumnType("int");
 
                     b.HasKey("ID");
 
+                    b.HasIndex("GoiHostingID");
+
                     b.HasIndex("HoaDonID");
+
+                    b.HasIndex("TenMienID");
 
                     b.ToTable("ChiTietHoaDon");
                 });
 
-            modelBuilder.Entity("QuanLyHosting.Data.GiaHan", b =>
+            modelBuilder.Entity("QuanLyHosting.Data.GiaHanTaiKhoan", b =>
                 {
                     b.Property<int>("ID")
                         .ValueGeneratedOnAdd()
@@ -61,23 +67,27 @@ namespace QuanLyHosting.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
 
-                    b.Property<int>("HostingID")
+                    b.Property<string>("DichVuGiaHan")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("KhachHangID")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("NgayGiaHan")
                         .HasColumnType("datetime2");
 
-                    b.Property<decimal>("PhiGiaHan")
-                        .HasColumnType("decimal(18,2)");
+                    b.Property<DateTime>("NgayHetHanMoi")
+                        .HasColumnType("datetime2");
 
-                    b.Property<int>("SoThang")
-                        .HasColumnType("int");
+                    b.Property<decimal>("SoTien")
+                        .HasColumnType("decimal(18,2)");
 
                     b.HasKey("ID");
 
-                    b.HasIndex("HostingID");
+                    b.HasIndex("KhachHangID");
 
-                    b.ToTable("GiaHan");
+                    b.ToTable("GiaHanTaiKhoan");
                 });
 
             modelBuilder.Entity("QuanLyHosting.Data.GoiHosting", b =>
@@ -88,24 +98,38 @@ namespace QuanLyHosting.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
 
-                    b.Property<int>("BangThongGB")
+                    b.Property<int>("BangThong")
                         .HasColumnType("int");
 
-                    b.Property<int>("DungLuongGB")
-                        .HasColumnType("int");
-
-                    b.Property<decimal>("GiaThang")
+                    b.Property<decimal>("DonGia")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("DungLuong")
+                        .HasColumnType("int");
+
+                    b.Property<string>("HinhAnh")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("LoaiHostingID")
+                        .HasColumnType("int");
 
                     b.Property<string>("MoTa")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("NhaCungCapID")
+                        .HasColumnType("int");
 
                     b.Property<string>("TenGoi")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("ID");
+
+                    b.HasIndex("LoaiHostingID");
+
+                    b.HasIndex("NhaCungCapID");
 
                     b.ToTable("GoiHosting");
                 });
@@ -117,9 +141,6 @@ namespace QuanLyHosting.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
-
-                    b.Property<string>("GhiChu")
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("KhachHangID")
                         .HasColumnType("int");
@@ -142,39 +163,6 @@ namespace QuanLyHosting.Migrations
                     b.ToTable("HoaDon");
                 });
 
-            modelBuilder.Entity("QuanLyHosting.Data.Hosting", b =>
-                {
-                    b.Property<int>("ID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
-
-                    b.Property<int>("GoiHostingID")
-                        .HasColumnType("int");
-
-                    b.Property<int>("KhachHangID")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("NgayBatDau")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("NgayHetHan")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("TrangThai")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("ID");
-
-                    b.HasIndex("GoiHostingID");
-
-                    b.HasIndex("KhachHangID");
-
-                    b.ToTable("Hosting");
-                });
-
             modelBuilder.Entity("QuanLyHosting.Data.KhachHang", b =>
                 {
                     b.Property<int>("ID")
@@ -183,10 +171,6 @@ namespace QuanLyHosting.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
 
-                    b.Property<string>("DiaChi")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("DienThoai")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -195,29 +179,56 @@ namespace QuanLyHosting.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("HoTen")
+                    b.Property<string>("HoVaTen")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("NgayDangKy")
-                        .HasColumnType("datetime2");
 
                     b.HasKey("ID");
 
                     b.ToTable("KhachHang");
                 });
 
-            modelBuilder.Entity("QuanLyHosting.Data.NhanVien", b =>
+            modelBuilder.Entity("QuanLyHosting.Data.LoaiHosting", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<int>("ID")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
 
-                    b.Property<string>("DangNhap")
+                    b.Property<string>("TenLoai")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("ID");
+
+                    b.ToTable("LoaiHosting");
+                });
+
+            modelBuilder.Entity("QuanLyHosting.Data.NhaCungCap", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<string>("TenNhaCungCap")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("ID");
+
+                    b.ToTable("NhaCungCap");
+                });
+
+            modelBuilder.Entity("QuanLyHosting.Data.NhanVien", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
 
                     b.Property<string>("DiaChi")
                         .IsRequired()
@@ -227,15 +238,7 @@ namespace QuanLyHosting.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Email")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("HoTen")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("MaNV")
+                    b.Property<string>("HoVaTen")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -243,76 +246,16 @@ namespace QuanLyHosting.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("NgaySinh")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("NgayTao")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("TrangThai")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("VaiTro")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("NhanVien");
-                });
-
-            modelBuilder.Entity("QuanLyHosting.Data.NhatKyHeThong", b =>
-                {
-                    b.Property<int>("ID")
-                        .ValueGeneratedOnAdd()
+                    b.Property<int>("QuyenHan")
                         .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
-
-                    b.Property<string>("HanhDong")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("NguoiThucHien")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("ThoiGian")
-                        .HasColumnType("datetime2");
-
-                    b.HasKey("ID");
-
-                    b.ToTable("NhatKyHeThong");
-                });
-
-            modelBuilder.Entity("QuanLyHosting.Data.TaiKhoan", b =>
-                {
-                    b.Property<int>("ID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
-
-                    b.Property<string>("MatKhau")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("TenDangNhap")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<bool>("TrangThai")
-                        .HasColumnType("bit");
-
-                    b.Property<int>("VaiTroID")
-                        .HasColumnType("int");
-
                     b.HasKey("ID");
 
-                    b.HasIndex("VaiTroID");
-
-                    b.ToTable("TaiKhoan");
+                    b.ToTable("NhanVien");
                 });
 
             modelBuilder.Entity("QuanLyHosting.Data.TenMien", b =>
@@ -323,43 +266,20 @@ namespace QuanLyHosting.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
 
-                    b.Property<string>("DomainName")
+                    b.Property<decimal>("DonGia")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("NhaCungCap")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("NgayDangKy")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("NgayHetHan")
-                        .HasColumnType("datetime2");
-
-                    b.Property<decimal>("PhiGiaHan")
-                        .HasColumnType("decimal(18,2)");
+                    b.Property<string>("TenDuoi")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("ID");
 
                     b.ToTable("TenMien");
-                });
-
-            modelBuilder.Entity("QuanLyHosting.Data.VaiTro", b =>
-                {
-                    b.Property<int>("ID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
-
-                    b.Property<string>("MoTa")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("TenVaiTro")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("ID");
-
-                    b.ToTable("VaiTro");
                 });
 
             modelBuilder.Entity("QuanLyHosting.Data.Website", b =>
@@ -370,56 +290,87 @@ namespace QuanLyHosting.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
 
-                    b.Property<int>("HostingID")
-                        .HasColumnType("int");
-
-                    b.Property<string>("TenWebsite")
+                    b.Property<string>("IP_Server")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Url")
+                    b.Property<int>("KhachHangID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TenMienCuaKhach")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("ID");
 
-                    b.HasIndex("HostingID");
+                    b.HasIndex("KhachHangID");
 
                     b.ToTable("Website");
                 });
 
             modelBuilder.Entity("QuanLyHosting.Data.ChiTietHoaDon", b =>
                 {
+                    b.HasOne("QuanLyHosting.Data.GoiHosting", "GoiHosting")
+                        .WithMany("ChiTietHoaDons")
+                        .HasForeignKey("GoiHostingID");
+
                     b.HasOne("QuanLyHosting.Data.HoaDon", "HoaDon")
-                        .WithMany("ChiTietHoaDon")
+                        .WithMany("ChiTietHoaDons")
                         .HasForeignKey("HoaDonID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("QuanLyHosting.Data.TenMien", "TenMien")
+                        .WithMany()
+                        .HasForeignKey("TenMienID");
+
+                    b.Navigation("GoiHosting");
+
                     b.Navigation("HoaDon");
+
+                    b.Navigation("TenMien");
                 });
 
-            modelBuilder.Entity("QuanLyHosting.Data.GiaHan", b =>
+            modelBuilder.Entity("QuanLyHosting.Data.GiaHanTaiKhoan", b =>
                 {
-                    b.HasOne("QuanLyHosting.Data.Hosting", "Hosting")
-                        .WithMany("GiaHan")
-                        .HasForeignKey("HostingID")
+                    b.HasOne("QuanLyHosting.Data.KhachHang", "KhachHang")
+                        .WithMany("GiaHanTaiKhoans")
+                        .HasForeignKey("KhachHangID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Hosting");
+                    b.Navigation("KhachHang");
+                });
+
+            modelBuilder.Entity("QuanLyHosting.Data.GoiHosting", b =>
+                {
+                    b.HasOne("QuanLyHosting.Data.LoaiHosting", "LoaiHosting")
+                        .WithMany("GoiHostings")
+                        .HasForeignKey("LoaiHostingID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("QuanLyHosting.Data.NhaCungCap", "NhaCungCap")
+                        .WithMany("GoiHostings")
+                        .HasForeignKey("NhaCungCapID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("LoaiHosting");
+
+                    b.Navigation("NhaCungCap");
                 });
 
             modelBuilder.Entity("QuanLyHosting.Data.HoaDon", b =>
                 {
                     b.HasOne("QuanLyHosting.Data.KhachHang", "KhachHang")
-                        .WithMany("HoaDon")
+                        .WithMany("HoaDons")
                         .HasForeignKey("KhachHangID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("QuanLyHosting.Data.NhanVien", "NhanVien")
-                        .WithMany("HoaDon")
+                        .WithMany("HoaDons")
                         .HasForeignKey("NhanVienID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -429,79 +380,47 @@ namespace QuanLyHosting.Migrations
                     b.Navigation("NhanVien");
                 });
 
-            modelBuilder.Entity("QuanLyHosting.Data.Hosting", b =>
+            modelBuilder.Entity("QuanLyHosting.Data.Website", b =>
                 {
-                    b.HasOne("QuanLyHosting.Data.GoiHosting", "GoiHosting")
-                        .WithMany("Hosting")
-                        .HasForeignKey("GoiHostingID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.HasOne("QuanLyHosting.Data.KhachHang", "KhachHang")
-                        .WithMany("Hosting")
+                        .WithMany()
                         .HasForeignKey("KhachHangID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("GoiHosting");
-
                     b.Navigation("KhachHang");
-                });
-
-            modelBuilder.Entity("QuanLyHosting.Data.TaiKhoan", b =>
-                {
-                    b.HasOne("QuanLyHosting.Data.VaiTro", "VaiTro")
-                        .WithMany("TaiKhoan")
-                        .HasForeignKey("VaiTroID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("VaiTro");
-                });
-
-            modelBuilder.Entity("QuanLyHosting.Data.Website", b =>
-                {
-                    b.HasOne("QuanLyHosting.Data.Hosting", "Hosting")
-                        .WithMany("Website")
-                        .HasForeignKey("HostingID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Hosting");
                 });
 
             modelBuilder.Entity("QuanLyHosting.Data.GoiHosting", b =>
                 {
-                    b.Navigation("Hosting");
+                    b.Navigation("ChiTietHoaDons");
                 });
 
             modelBuilder.Entity("QuanLyHosting.Data.HoaDon", b =>
                 {
-                    b.Navigation("ChiTietHoaDon");
-                });
-
-            modelBuilder.Entity("QuanLyHosting.Data.Hosting", b =>
-                {
-                    b.Navigation("GiaHan");
-
-                    b.Navigation("Website");
+                    b.Navigation("ChiTietHoaDons");
                 });
 
             modelBuilder.Entity("QuanLyHosting.Data.KhachHang", b =>
                 {
-                    b.Navigation("HoaDon");
+                    b.Navigation("GiaHanTaiKhoans");
 
-                    b.Navigation("Hosting");
+                    b.Navigation("HoaDons");
+                });
+
+            modelBuilder.Entity("QuanLyHosting.Data.LoaiHosting", b =>
+                {
+                    b.Navigation("GoiHostings");
+                });
+
+            modelBuilder.Entity("QuanLyHosting.Data.NhaCungCap", b =>
+                {
+                    b.Navigation("GoiHostings");
                 });
 
             modelBuilder.Entity("QuanLyHosting.Data.NhanVien", b =>
                 {
-                    b.Navigation("HoaDon");
-                });
-
-            modelBuilder.Entity("QuanLyHosting.Data.VaiTro", b =>
-                {
-                    b.Navigation("TaiKhoan");
+                    b.Navigation("HoaDons");
                 });
 #pragma warning restore 612, 618
         }

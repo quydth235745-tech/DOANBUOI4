@@ -8,20 +8,18 @@ namespace QuanLyHosting.Data
 {
     internal class QLHTDbContext : DbContext
     {
-            public DbSet<VaiTro> VaiTro { get; set; }
-            public DbSet<TaiKhoan> TaiKhoan { get; set; }
-            public DbSet<NhanVien> NhanVien { get; set; }
-            public DbSet<KhachHang> KhachHang { get; set; }
-            public DbSet<GoiHosting> GoiHosting { get; set; }
-            public DbSet<Hosting> Hosting { get; set; }
-            public DbSet<TenMien> TenMien { get; set; }
-            public DbSet<Website> Website { get; set; }
-            public DbSet<HoaDon> HoaDon { get; set; }
-            public DbSet<ChiTietHoaDon> ChiTietHoaDon { get; set; }
-            public DbSet<GiaHan> GiaHan { get; set; }
-            public DbSet<NhatKyHeThong> NhatKyHeThong { get; set; }
+        public DbSet<NhanVien> NhanVien { get; set; }
+        public DbSet<KhachHang> KhachHang { get; set; }
+        public DbSet<LoaiHosting> LoaiHosting { get; set; }
+        public DbSet<GoiHosting> GoiHosting { get; set; }
+        public DbSet<TenMien> TenMien { get; set; }
+        public DbSet<HoaDon> HoaDon { get; set; }
+        public DbSet<ChiTietHoaDon> ChiTietHoaDon { get; set; }
+        public DbSet<GiaHanTaiKhoan> GiaHanTaiKhoan { get; set; }
+        public DbSet<Website> Website { get; set; }
+        public DbSet<NhaCungCap> NhaCungCap { get; set; }
 
-            protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
             {
             if (!optionsBuilder.IsConfigured)
             {
